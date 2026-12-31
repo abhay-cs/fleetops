@@ -1,0 +1,224 @@
+@import 'tailwindcss';
+@import '../../registry/foundation.css';
+
+/* Arc switches themes with data-theme on <html>; Tailwind's dark: variant follows the same attribute. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ------------------------------------------------------------------ Fleet Ops tokens
+   Arc's defaults are tuned for marketing surfaces (44px controls, 18px radii). An ops tool that replaces Excel
+   wants density, so sizes are tightened here at the token level; Arc component source stays untouched. */
+:root {
+  --font-inter: 'Inter';
+  --font-geist: 'Inter';
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-surface: 1rem;
+  --control-height-sm: 1.875rem;
+  --control-height-md: 2.25rem;
+  --control-height-lg: 2.625rem;
+
+  --background: oklch(98.4% 0.003 250);
+  --surface: oklch(100% 0 0);
+  --surface-raised: oklch(100% 0 0);
+  --surface-muted: oklch(96.6% 0.005 250);
+  --foreground: oklch(21% 0.02 255);
+  --text-secondary: oklch(44% 0.02 255);
+  --text-muted: oklch(55% 0.018 255);
+  --border: oklch(91.5% 0.008 250);
+  --border-subtle: oklch(95% 0.006 250);
+  --border-strong: oklch(82% 0.012 250);
+
+  /* Status colours are reserved for status: gray draft, amber needs review, green approved, red error, blue info. */
+  --status-draft: oklch(55% 0.015 255);
+  --status-draft-bg: oklch(94.5% 0.006 255);
+  --status-review: oklch(52% 0.13 70);
+  --status-review-bg: oklch(95.5% 0.05 85);
+  --status-approved: oklch(48% 0.13 150);
+  --status-approved-bg: oklch(95.5% 0.045 150);
+  --status-error: oklch(52% 0.19 25);
+  --status-error-bg: oklch(95.5% 0.035 25);
+  --status-info: oklch(50% 0.13 250);
+  --status-info-bg: oklch(95.5% 0.03 250);
+
+  --grid-row-height: 2rem;
+  --grid-header-bg: var(--surface-muted);
+  --grid-row-hover: oklch(97% 0.012 250);
+  --grid-row-selected: oklch(95.5% 0.03 255);
+  --grid-zebra: oklch(98.6% 0.003 250);
+  --grid-sorted: oklch(97.6% 0.006 255);
+  --grid-group: oklch(97.2% 0.006 250);
+  --focus-ring: color-mix(in oklch, var(--accent) 70%, transparent);
+  --sidebar-bg: oklch(97.2% 0.005 250);
+}
+
+:root[data-theme='dark'] {
+  --background: oklch(17.5% 0.012 255);
+  --surface: oklch(20.5% 0.013 255);
+  --surface-raised: oklch(23% 0.014 255);
+  --surface-muted: oklch(24.5% 0.014 255);
+  --foreground: oklch(95% 0.005 255);
+  --text-secondary: oklch(78% 0.012 255);
+  --text-muted: oklch(66% 0.014 255);
+  --border: oklch(29% 0.014 255);
+  --border-subtle: oklch(25% 0.013 255);
+  --border-strong: oklch(40% 0.016 255);
+
+  --status-draft: oklch(76% 0.015 255);
+  --status-draft-bg: oklch(28% 0.012 255);
+  --status-review: oklch(84% 0.14 80);
+  --status-review-bg: oklch(31% 0.06 75);
+  --status-approved: oklch(80% 0.15 150);
+  --status-approved-bg: oklch(29% 0.055 150);
+  --status-error: oklch(78% 0.16 25);
+  --status-error-bg: oklch(30% 0.07 25);
+  --status-info: oklch(80% 0.11 250);
+  --status-info-bg: oklch(29% 0.05 255);
+
+  --grid-row-hover: oklch(24% 0.016 255);
+  --grid-row-selected: oklch(27.5% 0.04 260);
+  --grid-zebra: oklch(21.6% 0.013 255);
+  --grid-sorted: oklch(22.6% 0.015 258);
+  --grid-group: oklch(23% 0.013 255);
+  --sidebar-bg: oklch(19% 0.013 255);
+}
+
+/* "King" deep blue accent (swap for the logo colour once we have it). */
+:root[data-accent='fleet'] {
+  --accent: oklch(46% 0.17 262);
+  --accent-strong: oklch(39% 0.16 262);
+  --accent-subtle: oklch(46% 0.17 262 / 0.1);
+  --accent-foreground: oklch(100% 0 0);
+  --control-on: oklch(46% 0.17 262);
+  --control-thumb-on: #fff;
+  --control-glyph: #fff;
+  --control-fill: oklch(46% 0.17 262);
+}
+:root[data-theme='dark'][data-accent='fleet'] {
+  --accent: oklch(72% 0.13 262);
+  --accent-strong: oklch(82% 0.1 262);
+  --accent-subtle: oklch(72% 0.13 262 / 0.15);
+  --accent-foreground: oklch(18% 0.02 262);
+  --control-on: oklch(62% 0.16 262);
+  --control-fill: oklch(62% 0.16 262);
+}
+
+@theme inline {
+  --color-bg: var(--background);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-muted: var(--surface-muted);
+  --color-sidebar: var(--sidebar-bg);
+  --color-fg: var(--foreground);
+  --color-fg-2: var(--text-secondary);
+  --color-fg-3: var(--text-muted);
+  --color-line: var(--border);
+  --color-line-subtle: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-on-accent: var(--accent-foreground);
+  --color-draft: var(--status-draft);
+  --color-draft-bg: var(--status-draft-bg);
+  --color-review: var(--status-review);
+  --color-review-bg: var(--status-review-bg);
+  --color-approved: var(--status-approved);
+  --color-approved-bg: var(--status-approved-bg);
+  --color-error: var(--status-error);
+  --color-error-bg: var(--status-error-bg);
+  --color-info: var(--status-info);
+  --color-info-bg: var(--status-info-bg);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+  --radius-control: var(--radius-control);
+  --radius-panel: var(--radius-panel);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-floating: var(--shadow-floating);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  /* Fieldsets default to min-width: min-content, which stops wide line tables from scrolling inside the form. */
+  fieldset {
+    min-width: 0;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    letter-spacing: var(--tracking-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Visible focus for keyboard users (Arc disables outlines by default; see registry/foundation.css). */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-subtle);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+}
+
+/* Numbers in the body font with even-width digits so columns line up (the mono font read as off, 2026-10-22). */
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+}
+
+/* Loading placeholders (src/components/ops/Loading.tsx). Same colour and calm, staggered, finite pulse as Arc's Skeleton
+   (registry/components/skeleton), so every surface on a screen waits as one wave. `--i` sets each block's beat. */
+@layer components {
+  .fleet-bone {
+    display: block;
+    border-radius: 6px;
+    background: color-mix(in oklch, var(--border-strong) 38%, var(--surface));
+    animation: fleet-bone 1.8s var(--ease-in-out) calc(var(--i, 0) * 90ms) 11 both;
+  }
+  /* The placeholder fades in after 150 ms, so loads faster than that never flash a skeleton. */
+  .fleet-loading {
+    animation: fleet-fade-in 220ms var(--ease-enter) 150ms both;
+  }
+  /* Content arriving after a skeleton: a short fade with a 4 px rise. */
+  .fleet-reveal {
+    animation: fleet-reveal 260ms var(--ease-enter) both;
+  }
+}
+
+@keyframes fleet-bone {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.52; }
+}
+@keyframes fleet-fade-in {
+  from { opacity: 0; }
+}
+@keyframes fleet-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fleet-bone { animation: none; }
+  .fleet-reveal { animation-name: fleet-fade-in; }
+}
+
+/* Grid "jump to row" highlight: one fade instead of a looping pulse.
+   Opaque on purpose: pinned cells inherit the row background, so a see-through
+   colour lets the columns scrolled under them show through. No `to` frame: it
+   fades back to the row's own (zebra / hover / selected) background. */
+@keyframes fleet-row-flash {
+  from { background-color: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
+}

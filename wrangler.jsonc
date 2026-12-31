@@ -1,0 +1,82 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fleet-ops",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+  // Only reachable through Cloudflare Access on the custom domain; workers.dev and preview URLs would bypass it.
+  "routes": [{ "pattern": "fleet.example.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fleet-ops",
+      // created with `wrangler d1 create fleet-ops --location enam`
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "fleet-ops-files" }],
+  "triggers": {
+    // every minute: sweep documents whose extraction message was lost or whose run got stuck
+    // every 5 min: Samsara live snapshot (unit_live)
+    // 07:00 UTC (~01:00-02:00 Winnipeg): Samsara daily jobs (odometer, fuel & energy, driver assignments; IFTA on the 5th)
+    // 21:00 UTC weekdays: Bank of Canada USD/CAD sync, after the ~16:30 ET publish
+    "crons": ["* * * * *", "*/5 * * * *", "0 7 * * *", "0 21 * * 1-5"]
+  },
+  // Workers Paid: 12-month Samsara backfill is fanned out as one message per unit-month.
+  // Extraction: one message per captured document, up to 5 read in parallel. Retries are counted in code
+  // (worker/jobs/scheduled.ts) so the last attempt can mark the document failed; the DLQ only catches crashes.
+  "queues": {
+    "producers": [
+      { "binding": "SAMSARA_QUEUE", "queue": "fleet-ops-samsara" },
+      { "binding": "EXTRACTION_QUEUE", "queue": "fleet-ops-extraction" }
+    ],
+    "consumers": [
+      { "queue": "fleet-ops-samsara", "max_batch_size": 1, "max_retries": 3 },
+      {
+        "queue": "fleet-ops-extraction",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_concurrency": 5,
+        "max_retries": 5,
+        "dead_letter_queue": "fleet-ops-extraction-dlq"
+      }
+    ]
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ACCESS_TEAM_DOMAIN": "example.cloudflareaccess.com",
+    // AUD tag of the "Fleet Ops" Access application (fleet.example.com)
+    "ACCESS_AUD": "",
+    // set from `node scripts/samsara-probe.ts` (US api.samsara.com, CA api.ca.samsara.com, EU api.eu.samsara.com)
+    "SAMSARA_BASE_URL": "https://api.samsara.com",
+    // Optional: set TRIP_EXTRACTION_MODEL (a var or secret) to read trip envelopes with another OpenRouter model;
+    // the default (anthropic/claude-sonnet-5.5) lives in worker/extraction/tripSheet.ts
+    // Links in Telegram replies point here
+    "APP_URL": "https://fleet.example.com"
+  },
+  "observability": { "enabled": true },
+  // The public demo: read-only (worker/auth/access.ts), made-up data, no secrets, queues or scheduled jobs.
+  "env": {
+    "demo": {
+      "name": "fleetops-demo",
+      "routes": [{ "pattern": "fleetops.byabhay.com", "custom_domain": true }],
+      "triggers": { "crons": [] },
+      "d1_databases": [{ "binding": "DB", "database_name": "fleetops-demo", "database_id": "6ca27a09-7549-4107-a86a-410e4eee22c9", "migrations_dir": "migrations" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "fleetops-demo-files" }],
+      "vars": {
+        "ENVIRONMENT": "demo",
+        "ACCESS_TEAM_DOMAIN": "",
+        "ACCESS_AUD": "",
+        "SAMSARA_BASE_URL": "https://api.samsara.com",
+        "APP_URL": "https://fleetops.byabhay.com"
+      }
+    }
+  }
+}

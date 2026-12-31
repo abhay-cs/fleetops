@@ -1,0 +1,22 @@
+ENVIRONMENT=development
+DEV_USER_EMAIL=ops@example.com
+# Samsara API token (read-only scopes). Never commit; in production use: wrangler secret put SAMSARA_API_TOKEN
+SAMSARA_API_TOKEN=
+# OpenRouter key for photo extraction. In production: wrangler secret put OPENROUTER_API_KEY
+OPENROUTER_API_KEY=
+# Vision model id on OpenRouter (any model that accepts images). Defaults to google/gemini-2.5-flash.
+EXTRACTION_MODEL=
+# Optional: vision model for trip envelopes (front + back in one call). Defaults to anthropic/claude-sonnet-5.5.
+TRIP_EXTRACTION_MODEL=
+# Telegram capture bot (BotFather). In production: wrangler secret put for each.
+TELEGRAM_BOT_TOKEN=
+# Any long random string; sent by Telegram on every webhook call (setWebhook secret_token)
+TELEGRAM_WEBHOOK_SECRET=
+# Comma-separated Telegram user ids allowed to use the bot. The bot tells an unknown user their id.
+TELEGRAM_ALLOWED_USERS=
+# Google Places API (New) key for dispatch address search (restrict it to the Places API). Unset = search is off.
+# In production: wrangler secret put GOOGLE_PLACES_KEY
+GOOGLE_PLACES_KEY=
+# OpenRouteService key (openrouteservice.org, free plan): truck routes and distances for dispatch. Unset = straight-line
+# estimate. In production: wrangler secret put ORS_API_KEY
+ORS_API_KEY=
