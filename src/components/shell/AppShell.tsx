@@ -62,7 +62,8 @@ export function AppShell() {
           <TopBar onMenu={() => setMobileNav(true)} onSearch={() => setSearch(true)} onUpload={() => setUpload(true)} />
           {demo && (
             <p className="shrink-0 border-b border-line bg-accent-subtle px-4 py-1.5 text-center text-xs text-fg-2">
-              Live demo with made-up data. Look around freely; saving is turned off.
+              Live demo with made-up data. Look around freely; saving is turned off.{' '}
+              <a href="https://github.com/abhay-cs/fleetops" className="font-medium text-accent hover:underline">Case study and code</a>
             </p>
           )}
           <main id="main" className="relative min-h-0 flex-1 overflow-y-auto">
