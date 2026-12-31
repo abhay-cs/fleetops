@@ -23,7 +23,7 @@ describe('localToUtc', () => {
   it('reads station-local time through daylight saving', () => {
     expect(localToUtc('2026-10-08', '13:09', 'America/Toronto')).toBe('2026-10-08T17:09:00.000Z') // EDT, UTC-4
     expect(localToUtc('2026-10-07', '17:15', 'America/Winnipeg')).toBe('2026-10-07T22:15:00.000Z') // CDT, UTC-5
-    expect(localToUtc('2026-12-01', '08:00', 'America/Winnipeg')).toBe('2026-12-01T14:00:00.000Z') // CST, UTC-6
+    expect(localToUtc('2026-01-15', '08:00', 'America/Winnipeg')).toBe('2026-01-15T14:00:00.000Z') // CST, UTC-6 (Manitoba stays on UTC-5 from 2026-10-31)
     expect(localToUtc('2026-10-09', '09:30', 'America/Regina')).toBe('2026-10-09T15:30:00.000Z') // Saskatchewan has no daylight saving
   })
 })
